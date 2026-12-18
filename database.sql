@@ -152,12 +152,11 @@ DELIMITER ;
 
 -- =====================================================
 -- SEED DATA
--- Admin    : admin@49ers.com    / Admin@12345
+-- Admin    : admin@admin.com   / admin123
 -- Customer : customer@49ers.com / Customer@123
--- Change these passwords after the first sign in.
 -- =====================================================
 INSERT INTO users (full_name, email, password, role) VALUES
-    ('49ers Admin',    'admin@49ers.com',    '$2y$10$s6zPZvz9ikar731Ya.IaQe7oB7n9OQeH3SkTIkytZ5qNQdtfGncxC', 'admin'),
+    ('Admin Admin', 'admin@admin.com', '$2y$12$8x19Rgf3a/BdUwTNeUlkdePg8yqZp0aJTNy.4jvSuhxY64AUBN1wu', 'admin'),
     ('Juan Dela Cruz', 'customer@49ers.com', '$2y$10$BF6DKH9h5jR4q4r.KXa5EO9trn4ETvHe1rqU7LuCO996s7ozT338e', 'customer');
 
 INSERT INTO categories (name) VALUES

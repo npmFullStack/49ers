@@ -2,13 +2,22 @@
 // Current path, used to highlight the active sidebar link.
 $currentPath = rtrim(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH), '/') ?: '/';
 
-$mainNav = [
-    ['label' => 'Dashboard',  'href' => '/dashboard',  'icon' => 'fa-gauge-high'],
-    ['label' => 'My Orders',  'href' => '/my-orders',  'icon' => 'fa-bag-shopping'],
-    ['label' => 'Menu Items', 'href' => '/menu-items', 'icon' => 'fa-burger'],
-    ['label' => 'Orders',     'href' => '/orders',     'icon' => 'fa-receipt'],
-    ['label' => 'Reports',    'href' => '/reports',    'icon' => 'fa-chart-line'],
-];
+$isAdmin = auth()->isAdmin();
+
+// Admin sees the management pages; customer sees the kiosk-style ordering flow.
+if ($isAdmin) {
+    $mainNav = [
+        ['label' => 'Dashboard',  'href' => '/dashboard',  'icon' => 'fa-gauge-high'],
+        ['label' => 'Menu Items', 'href' => '/menu-items', 'icon' => 'fa-burger'],
+        ['label' => 'Orders',     'href' => '/orders',     'icon' => 'fa-receipt'],
+        ['label' => 'Reports',    'href' => '/reports',    'icon' => 'fa-chart-line'],
+    ];
+} else {
+    $mainNav = [
+        ['label' => 'Order',      'href' => '/order',      'icon' => 'fa-utensils'],
+        ['label' => 'My Orders',  'href' => '/my-orders',  'icon' => 'fa-bag-shopping'],
+    ];
+}
 
 $bottomNav = [
     ['label' => 'Settings',  'href' => '/settings', 'icon' => 'fa-gear'],
@@ -64,7 +73,7 @@ $renderLink = function (array $link) use ($currentPath) {
                 <i class="fa-solid fa-bars"></i>
             </button>
 
-            <a href="/dashboard" class="logo">
+            <a href="<?= $isAdmin ? '/dashboard' : '/order' ?>" class="logo">
                 <img src="/assets/images/logo.png" alt="49ers logo" class="logo-img">
                 <span>49ers</span>
             </a>
