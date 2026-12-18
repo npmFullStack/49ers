@@ -102,6 +102,7 @@ $renderLink = function (array $link) use ($currentPath) {
 
         <!-- Main Content -->
         <main class="app-main">
+            <?php include __DIR__ . '/../components/Alert.php'; ?>
             <?= $content ?? '' ?>
         </main>
     </div>

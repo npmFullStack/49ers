@@ -1,10 +1,24 @@
 <?php
 $uri = parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH);
 
-// Let the built-in PHP server serve real files directly (CSS, JS, images)
-if ($uri !== '/' && file_exists(__DIR__ . $uri)) {
+// Let the built-in PHP server serve real static files (CSS, JS, images).
+// Source files must never be reachable directly: every page goes through this router.
+if ($uri !== '/' && is_file(__DIR__ . $uri)) {
+    if (preg_match('/\.(php|sql|md)$/i', $uri)) {
+        http_response_code(404);
+        echo '404 Not Found';
+        exit;
+    }
     return false;
 }
+
+require __DIR__ . '/includes/bootstrap.php';
+
+$method = $_SERVER['REQUEST_METHOD'];
+$auth   = new AuthController();
+
+// Pages only an admin may open
+$adminRoutes = ['/dashboard', '/menu-items', '/menu-items/new', '/menu-items/categories'];
 
 // Layout used by each page: 'AppLayout' (public) or 'MainLayout' (sidebar app)
 $layout = 'AppLayout';
@@ -15,9 +29,17 @@ switch ($uri) {
         $page = 'Home';
         break;
     case '/signin':
+        require_guest();
+        if ($method === 'POST') {
+            $auth->login();      // redirects, never returns
+        }
         $page = 'SignIn';
         break;
     case '/signup':
+        require_guest();
+        if ($method === 'POST') {
+            $auth->register();   // redirects, never returns
+        }
         $page = 'SignUp';
         break;
     case '/dashboard':
@@ -37,13 +59,16 @@ switch ($uri) {
         $layout = 'MainLayout';
         break;
     case '/signout':
-        // Placeholder until real authentication exists
-        header('Location: /signin');
-        exit;
+        $auth->logout();
     default:
         http_response_code(404);
         echo "404 Not Found";
         exit;
+}
+
+// Everything in the sidebar app needs a signed-in user; the admin pages need an admin.
+if ($layout === 'MainLayout') {
+    in_array($uri, $adminRoutes, true) ? require_admin() : require_login();
 }
 
 $pageFile = __DIR__ . "/views/pages/{$page}.php";

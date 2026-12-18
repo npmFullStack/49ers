@@ -12,27 +12,28 @@ $title = 'Sign Up — 49ers';
         <p class="text-muted text-center mb-xl">Sign up to order your food straight from your phone.</p>
 
         <form class="stack" action="/signup" method="post" data-auth-form novalidate>
+            <?= csrf_field() ?>
             <div class="form-row">
                 <div class="form-group">
                     <label class="form-label" for="firstname">First name</label>
                     <div class="input-wrap">
                         <i class="fa-solid fa-user input-icon"></i>
-                        <input class="form-input" type="text" id="firstname" name="firstname"
+                        <input class="form-input<?= error('firstname') ? ' is-invalid' : '' ?>" type="text" id="firstname" name="firstname" value="<?= e(old('firstname')) ?>"
                                placeholder="Juan" autocomplete="given-name"
                                data-label="First name" required>
                     </div>
-                    <p class="form-error" data-error-for="firstname" role="alert"></p>
+                    <p class="form-error" data-error-for="firstname" role="alert"><?= e(error('firstname')) ?></p>
                 </div>
 
                 <div class="form-group">
                     <label class="form-label" for="lastname">Last name</label>
                     <div class="input-wrap">
                         <i class="fa-solid fa-user input-icon"></i>
-                        <input class="form-input" type="text" id="lastname" name="lastname"
+                        <input class="form-input<?= error('lastname') ? ' is-invalid' : '' ?>" type="text" id="lastname" name="lastname" value="<?= e(old('lastname')) ?>"
                                placeholder="Dela Cruz" autocomplete="family-name"
                                data-label="Last name" required>
                     </div>
-                    <p class="form-error" data-error-for="lastname" role="alert"></p>
+                    <p class="form-error" data-error-for="lastname" role="alert"><?= e(error('lastname')) ?></p>
                 </div>
             </div>
 
@@ -40,18 +41,18 @@ $title = 'Sign Up — 49ers';
                 <label class="form-label" for="email">Email</label>
                 <div class="input-wrap">
                     <i class="fa-solid fa-envelope input-icon"></i>
-                    <input class="form-input" type="email" id="email" name="email"
+                    <input class="form-input<?= error('email') ? ' is-invalid' : '' ?>" type="email" id="email" name="email" value="<?= e(old('email')) ?>"
                            placeholder="you@example.com" autocomplete="email"
                            data-label="Email" required>
                 </div>
-                <p class="form-error" data-error-for="email" role="alert"></p>
+                <p class="form-error" data-error-for="email" role="alert"><?= e(error('email')) ?></p>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="password">Password</label>
                 <div class="input-wrap input-wrap--password">
                     <i class="fa-solid fa-lock input-icon"></i>
-                    <input class="form-input" type="password" id="password" name="password"
+                    <input class="form-input<?= error('password') ? ' is-invalid' : '' ?>" type="password" id="password" name="password"
                            placeholder="At least 8 characters" autocomplete="new-password"
                            data-label="Password" data-min-length="8" required>
                     <button type="button" class="icon-btn icon-btn--inset" data-toggle-password="password"
@@ -59,14 +60,14 @@ $title = 'Sign Up — 49ers';
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>
-                <p class="form-error" data-error-for="password" role="alert"></p>
+                <p class="form-error" data-error-for="password" role="alert"><?= e(error('password')) ?></p>
             </div>
 
             <div class="form-group">
                 <label class="form-label" for="confirm_password">Confirm password</label>
                 <div class="input-wrap input-wrap--password">
                     <i class="fa-solid fa-lock input-icon"></i>
-                    <input class="form-input" type="password" id="confirm_password" name="confirm_password"
+                    <input class="form-input<?= error('confirm_password') ? ' is-invalid' : '' ?>" type="password" id="confirm_password" name="confirm_password"
                            placeholder="Re-enter your password" autocomplete="new-password"
                            data-label="Confirm password" data-matches="password" required>
                     <button type="button" class="icon-btn icon-btn--inset" data-toggle-password="confirm_password"
@@ -74,7 +75,7 @@ $title = 'Sign Up — 49ers';
                         <i class="fa-solid fa-eye"></i>
                     </button>
                 </div>
-                <p class="form-error" data-error-for="confirm_password" role="alert"></p>
+                <p class="form-error" data-error-for="confirm_password" role="alert"><?= e(error('confirm_password')) ?></p>
             </div>
 
             <button type="submit" class="btn btn-primary btn-lg btn-block mt-sm">

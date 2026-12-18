@@ -32,19 +32,33 @@
         </button>
 
         <nav class="auth-buttons" id="authButtons">
-            <a href="/signin" class="btn btn-outline">
-                <i class="fa-solid fa-right-to-bracket"></i>
-                Sign In
-            </a>
-            <a href="/signup" class="btn btn-primary">
-                <i class="fa-solid fa-user-plus"></i>
-                Sign Up
-            </a>
+            <?php if (is_logged_in()): ?>
+                <?php if (auth()->isAdmin()): ?>
+                    <a href="/dashboard" class="btn btn-outline">
+                        <i class="fa-solid fa-gauge-high"></i>
+                        Dashboard
+                    </a>
+                <?php endif; ?>
+                <a href="/signout" class="btn btn-primary">
+                    <i class="fa-solid fa-right-from-bracket"></i>
+                    Sign Out
+                </a>
+            <?php else: ?>
+                <a href="/signin" class="btn btn-outline">
+                    <i class="fa-solid fa-right-to-bracket"></i>
+                    Sign In
+                </a>
+                <a href="/signup" class="btn btn-primary">
+                    <i class="fa-solid fa-user-plus"></i>
+                    Sign Up
+                </a>
+            <?php endif; ?>
         </nav>
     </header>
 
     <!-- Main Content -->
     <main>
+        <?php include __DIR__ . '/../components/Alert.php'; ?>
         <?= $content ?? '' ?>
     </main>
 
