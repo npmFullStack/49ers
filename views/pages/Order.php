@@ -7,15 +7,23 @@
 $menuModel  = new MenuItem();
 $orderModel = new Order();
 
-$menuItems  = $menuModel->available();
+$menuItems = $menuModel->available();
+
+// Categories that actually have available items
 $categories = [];
 foreach ($menuItems as $item) {
-    $categories[$item['category_name']] = true;
+    $categories[(int) $item['category_id']] = (string) $item['category_name'];
 }
 
 // Active order for the live status banner
 $userId      = auth()->id();
 $activeOrder = $userId !== null ? $orderModel->activeForUser($userId) : null;
+
+// Ticket number shown to the customer: padded order id (5 digits)
+function order_ticket(int $orderId): string
+{
+    return str_pad((string) $orderId, 5, '0', STR_PAD_LEFT);
+}
 
 $title = 'Order — 49ers';
 ?>
@@ -30,12 +38,12 @@ $title = 'Order — 49ers';
                 </span>
                 <div>
                     <p class="text-muted text-sm">Your order</p>
-                    <p class="num">#<?= (int) $activeOrder['id'] ?></p>
+                    <p class="num">#<?= order_ticket((int) $activeOrder['id']) ?></p>
                 </div>
             </div>
             <div class="row gap-md">
-                <span class="badge badge--<?= htmlspecialchars($activeOrder['status']) ?> badge--lg">
-                    <?= htmlspecialchars(ucfirst($activeOrder['status'])) ?>
+                <span class="badge badge--<?= e($activeOrder['status']) ?> badge--lg">
+                    <?= e(ucfirst($activeOrder['status'])) ?>
                 </span>
                 <span class="price">₱<?= number_format((float) $activeOrder['total_amount'], 2) ?></span>
             </div>
@@ -58,29 +66,35 @@ $title = 'Order — 49ers';
         <!-- Category filter -->
         <div class="row row--wrap gap-sm mb-lg" role="tablist" aria-label="Menu categories">
             <button type="button" class="chip active" data-category="all" role="tab" aria-selected="true">All</button>
-            <?php foreach (array_keys($categories) as $catName): ?>
-                <button type="button" class="chip" data-category="<?= htmlspecialchars($catName) ?>"
+            <?php foreach ($categories as $categoryId => $categoryName): ?>
+                <button type="button" class="chip"
+                        data-category="<?= e((string) $categoryId) ?>"
                         role="tab" aria-selected="false">
-                    <?= htmlspecialchars($catName) ?>
+                    <?= e($categoryName) ?>
                 </button>
             <?php endforeach; ?>
         </div>
 
         <!-- Menu grid -->
         <div class="grid grid--cards" id="orderMenuGrid">
+            <?php if (!$menuItems): ?>
+                <p class="empty-state">No items are available right now. Check back soon.</p>
+            <?php endif; ?>
+
             <?php foreach ($menuItems as $item): ?>
-                <article class="card card--hover" data-category="<?= htmlspecialchars($item['category_name']) ?>">
+                <article class="card card--hover" data-category="<?= e((string) $item['category_id']) ?>">
                     <div class="card-media">
-                        <img src="/assets/images/<?= htmlspecialchars($item['image'] ?? 'sample1.png') ?>"
-                             alt="<?= htmlspecialchars($item['item_name']) ?>" loading="lazy">
+                        <img src="/assets/images/<?= e($item['image'] ?? 'sample1.png') ?>"
+                             alt="<?= e($item['item_name']) ?>" loading="lazy"
+                             onerror="this.style.visibility='hidden'">
                     </div>
                     <div class="card-body stack gap-xs">
-                        <h3 class="card-title"><?= htmlspecialchars($item['item_name']) ?></h3>
+                        <h3 class="card-title"><?= e($item['item_name']) ?></h3>
                         <p class="price mb-sm">₱<?= number_format((float) $item['price'], 2) ?></p>
                         <button type="button" class="btn btn-primary btn-block"
                                 data-add-to-cart
                                 data-id="<?= (int) $item['id'] ?>"
-                                data-name="<?= htmlspecialchars($item['item_name']) ?>"
+                                data-name="<?= e($item['item_name']) ?>"
                                 data-price="<?= (float) $item['price'] ?>">
                             <i class="fa-solid fa-cart-plus"></i> Add to Cart
                         </button>
@@ -88,10 +102,6 @@ $title = 'Order — 49ers';
                 </article>
             <?php endforeach; ?>
         </div>
-
-        <?php if (!$menuItems): ?>
-            <p class="empty-state">No items are available right now. Check back soon.</p>
-        <?php endif; ?>
     </div>
 
     <!-- Cart (right) -->
@@ -138,14 +148,14 @@ $title = 'Order — 49ers';
 
     var cart = {}; // { id: { name, price, qty } }
 
-    var grid       = document.getElementById('orderMenuGrid');
-    var cartItems  = document.getElementById('cartItems');
-    var cartEmpty  = document.getElementById('cartEmpty');
-    var cartCount  = document.getElementById('cartCount');
-    var cartTotal  = document.getElementById('cartTotal');
-    var cartInput  = document.getElementById('cartInput');
+    var grid        = document.getElementById('orderMenuGrid');
+    var cartItems   = document.getElementById('cartItems');
+    var cartEmpty   = document.getElementById('cartEmpty');
+    var cartCount   = document.getElementById('cartCount');
+    var cartTotal   = document.getElementById('cartTotal');
+    var cartInput   = document.getElementById('cartInput');
     var checkoutBtn = document.getElementById('checkoutBtn');
-    var orderType  = document.getElementById('orderType');
+    var orderType   = document.getElementById('orderType');
     var orderTypeInput = document.getElementById('orderTypeInput');
 
     function formatPeso(n) {
@@ -208,8 +218,7 @@ $title = 'Order — 49ers';
     }
 
     // Category filter
-    document.querySelectorAll('[data-category]').forEach(function (btn) {
-        if (!btn.classList.contains('chip')) return;
+    document.querySelectorAll('.chip[data-category]').forEach(function (btn) {
         btn.addEventListener('click', function () {
             var cat = btn.dataset.category;
             document.querySelectorAll('.chip[data-category]').forEach(function (b) {

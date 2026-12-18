@@ -10,23 +10,8 @@
        HOME: NOW SERVING BOARD (random tickets)
        ===================================== */
     function initNowServingBoard() {
-        const nowServingEl = document.getElementById('nowServingNumber');
-        const preparingEl = document.getElementById('preparingNumber');
-
-        if (!nowServingEl && !preparingEl) return;
-
-        // Generate a random 5-digit number (10000–99999)
-        function randomTicket() {
-            return String(Math.floor(Math.random() * 90000) + 10000);
-        }
-
-        if (nowServingEl) {
-            nowServingEl.textContent = randomTicket();
-        }
-
-        if (preparingEl) {
-            preparingEl.textContent = randomTicket();
-        }
+    // Tickets are rendered by the server from real orders.
+    return;
     }
 
     /* =====================================

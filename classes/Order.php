@@ -158,4 +158,21 @@ final class Order
         $stmt->execute(['id' => $orderId, 'user_id' => $userId]);
         return $stmt->rowCount() > 0;
     }
+
+  /** Latest order id with the given status, or null. */
+public function latestByStatus(string $status): ?int
+{
+    $allowed = ['placed', 'preparing', 'served', 'cancelled'];
+    if (!in_array($status, $allowed, true)) {
+        return null;
+    }
+
+    $stmt = $this->db()->prepare(
+        'SELECT id FROM orders WHERE status = :status ORDER BY id DESC LIMIT 1'
+    );
+    $stmt->execute(['status' => $status]);
+
+    $id = $stmt->fetchColumn();
+    return $id !== false ? (int) $id : null;
+}
 }

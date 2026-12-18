@@ -1,23 +1,26 @@
 <?php
-// Menu data — swap for database results later.
-$categories = [
-    'all'        => 'All',
-    'meals'      => 'Meals',
-    'drinks'     => 'Drinks',
-    'milkshakes' => 'Milkshakes',
-    'combos'     => 'Combos',
-];
+$menuItemModel = new MenuItem();
+$orderModel    = new Order();
 
-$menuItems = [
-    ['name' => 'Classic Burger',     'price' => 89,  'category' => 'meals',      'image' => 'sample1.png'],
-    ['name' => 'Chicken Rice Bowl',  'price' => 99,  'category' => 'meals',      'image' => 'sample2.png'],
-    ['name' => 'Iced Coffee',        'price' => 65,  'category' => 'drinks',     'image' => 'sample1.png'],
-    ['name' => 'Lemon Iced Tea',     'price' => 55,  'category' => 'drinks',     'image' => 'sample2.png'],
-    ['name' => 'Chocolate Milkshake','price' => 120, 'category' => 'milkshakes', 'image' => 'sample1.png'],
-    ['name' => 'Strawberry Milkshake','price' => 120,'category' => 'milkshakes', 'image' => 'sample2.png'],
-    ['name' => 'Burger Combo',       'price' => 149, 'category' => 'combos',     'image' => 'sample1.png'],
-    ['name' => 'Chicken Combo',      'price' => 159, 'category' => 'combos',     'image' => 'sample2.png'],
-];
+// Available menu items + the categories that actually contain them
+$menuItems  = $menuItemModel->available();
+$categories = []; // [category_id => name]
+foreach ($menuItems as $item) {
+    $categories[(int) $item['category_id']] = (string) $item['category_name'];
+}
+
+// Now-serving board: latest served and preparing order ids
+$servedTicket    = $orderModel->latestByStatus('served');
+$preparingTicket = $orderModel->latestByStatus('preparing');
+
+// Real order id (padded to 5 digits) or a random 5-digit ticket when there is none
+function board_ticket(?int $id): string
+{
+    if ($id !== null) {
+        return str_pad((string) $id, 5, '0', STR_PAD_LEFT);
+    }
+    return (string) random_int(10000, 99999);
+}
 ?>
 
 <!-- Hero Section -->
@@ -42,7 +45,7 @@ $menuItems = [
 
             <div class="stack stack--center gap-xs py-md">
                 <span class="label-caps">Ticket</span>
-                <span class="num num--xl" id="nowServingNumber">00000</span>
+                <span class="num num--xl" id="nowServingNumber"><?= board_ticket($servedTicket) ?></span>
             </div>
 
             <div class="divider"></div>
@@ -51,7 +54,7 @@ $menuItems = [
                 <span class="row gap-sm text-muted text-sm">
                     <i class="fa-solid fa-fire-burner text-primary"></i> Preparing
                 </span>
-                <span class="num" id="preparingNumber">00000</span>
+                <span class="num" id="preparingNumber"><?= board_ticket($preparingTicket) ?></span>
             </div>
         </div>
     </div>
@@ -66,31 +69,43 @@ $menuItems = [
         </div>
 
         <div class="row row--wrap row--center gap-sm mb-2xl" role="tablist" aria-label="Menu categories">
-            <?php foreach ($categories as $key => $label): ?>
+            <button type="button"
+                    class="chip active"
+                    data-category="all"
+                    role="tab"
+                    aria-selected="true">
+                All
+            </button>
+            <?php foreach ($categories as $categoryId => $categoryName): ?>
                 <button type="button"
-                        class="chip<?= $key === 'all' ? ' active' : '' ?>"
-                        data-category="<?= htmlspecialchars($key) ?>"
+                        class="chip"
+                        data-category="<?= e((string) $categoryId) ?>"
                         role="tab"
-                        aria-selected="<?= $key === 'all' ? 'true' : 'false' ?>">
-                    <?= htmlspecialchars($label) ?>
+                        aria-selected="false">
+                    <?= e($categoryName) ?>
                 </button>
             <?php endforeach; ?>
         </div>
 
         <div class="grid grid--cards" id="menuGrid">
+            <?php if (!$menuItems): ?>
+                <p class="empty-state">No items are available right now. Check back soon.</p>
+            <?php endif; ?>
+
             <?php foreach ($menuItems as $item): ?>
-                <article class="card card--hover" data-category="<?= htmlspecialchars($item['category']) ?>">
+                <article class="card card--hover" data-category="<?= e((string) $item['category_id']) ?>">
                     <div class="card-media">
-                        <img src="/assets/images/<?= htmlspecialchars($item['image']) ?>"
-                             alt="<?= htmlspecialchars($item['name']) ?>"
-                             loading="lazy">
+                        <img src="/assets/images/<?= e($item['image'] ?? 'sample1.png') ?>"
+                             alt="<?= e($item['item_name']) ?>"
+                             loading="lazy"
+                             onerror="this.style.visibility='hidden'">
                     </div>
                     <div class="card-body stack gap-xs">
-                        <h3 class="card-title"><?= htmlspecialchars($item['name']) ?></h3>
-                        <p class="price mb-sm">₱<?= number_format($item['price'], 2) ?></p>
+                        <h3 class="card-title"><?= e($item['item_name']) ?></h3>
+                        <p class="price mb-sm">₱<?= number_format((float) $item['price'], 2) ?></p>
                         <button type="button"
                                 class="btn btn-primary btn-block"
-                                data-item-name="<?= htmlspecialchars($item['name']) ?>">
+                                data-item-name="<?= e($item['item_name']) ?>">
                             <i class="fa-solid fa-plus"></i> Add to Order
                         </button>
                     </div>
