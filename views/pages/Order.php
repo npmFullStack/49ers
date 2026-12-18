@@ -14,7 +14,8 @@ foreach ($menuItems as $item) {
 }
 
 // Active order for the live status banner
-$activeOrder = $orderModel->activeForUser(auth()->id());
+$userId      = auth()->id();
+$activeOrder = $userId !== null ? $orderModel->activeForUser($userId) : null;
 
 $title = 'Order — 49ers';
 ?>

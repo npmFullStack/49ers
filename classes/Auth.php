@@ -68,6 +68,12 @@ final class Auth
         return $_SESSION[self::SESSION_KEY] ?? null;
     }
 
+    /** The signed-in user's id, or null when nobody is signed in. */
+    public function id(): ?int
+    {
+        return $this->user()['id'] ?? null;
+    }
+
     public function isAdmin(): bool
     {
         return ($this->user()['role'] ?? '') === 'admin';

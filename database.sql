@@ -156,28 +156,6 @@ DELIMITER ;
 -- Customer : customer@49ers.com / Customer@123
 -- =====================================================
 INSERT INTO users (full_name, email, password, role) VALUES
-    ('Admin Admin', 'admin@admin.com', '$2y$12$8x19Rgf3a/BdUwTNeUlkdePg8yqZp0aJTNy.4jvSuhxY64AUBN1wu', 'admin'),
+    ('Admin Admin', 'admin@admin.com', '$2y$10$92IXUNpkjO0rOQ5byMi.Ye4oKoEa3Ro9llC/.og/at2.uheWG/igi', 'admin'),
     ('Juan Dela Cruz', 'customer@49ers.com', '$2y$10$BF6DKH9h5jR4q4r.KXa5EO9trn4ETvHe1rqU7LuCO996s7ozT338e', 'customer');
 
-INSERT INTO categories (name) VALUES
-    ('Meals'), ('Drinks'), ('Milkshakes'), ('Combos');
-
-INSERT INTO menu_items (item_name, category_id, price, image, is_available)
-VALUES
-    ('Classic Burger',       (SELECT id FROM categories WHERE name = 'Meals'),      89.00,  'sample1.png', 1),
-    ('Chicken Rice Bowl',    (SELECT id FROM categories WHERE name = 'Meals'),      99.00,  'sample2.png', 1),
-    ('Iced Coffee',          (SELECT id FROM categories WHERE name = 'Drinks'),     65.00,  'sample1.png', 1),
-    ('Lemon Iced Tea',       (SELECT id FROM categories WHERE name = 'Drinks'),     55.00,  'sample2.png', 0),
-    ('Chocolate Milkshake',  (SELECT id FROM categories WHERE name = 'Milkshakes'), 120.00, 'sample1.png', 1),
-    ('Strawberry Milkshake', (SELECT id FROM categories WHERE name = 'Milkshakes'), 120.00, 'sample2.png', 1),
-    ('Burger Combo',         (SELECT id FROM categories WHERE name = 'Combos'),     149.00, 'sample1.png', 1),
-    ('Chicken Combo',        (SELECT id FROM categories WHERE name = 'Combos'),     159.00, 'sample2.png', 0);
-
--- Two sample orders (subtotal and total_amount are filled in by the triggers)
-INSERT INTO orders (user_id, order_type, status) VALUES
-    (2, 'dine_in', 'preparing'),
-    (2, 'takeout', 'served');
-
-INSERT INTO order_items (order_id, menu_item_id, quantity) VALUES
-    (1, 1, 2), (1, 3, 1),
-    (2, 7, 1);

@@ -103,7 +103,7 @@ function current_user(): ?array
 /** Where a person lands right after signing in or signing up. */
 function home_path_for(?array $user): string
 {
-    return ($user['role'] ?? '') === 'admin' ? '/dashboard' : '/';
+    return ($user['role'] ?? '') === 'admin' ? '/dashboard' : '/order';
 }
 
 function require_login(): void
